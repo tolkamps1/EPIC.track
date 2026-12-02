@@ -241,7 +241,8 @@ export default function ThirtySixtyNinety() {
           loading={resultStatus === RESULT_STATUS.LOADING}
         />
       </Grid>
-      <Grid item sm={12}>
+      {/* Lined up with the header's padding */}
+      <Grid item sm={12} sx={{ px: "2.5rem" }}>
         {resultStatus === RESULT_STATUS.LOADED && reports && (
           <>
             <Stack
@@ -257,7 +258,12 @@ export default function ThirtySixtyNinety() {
                   dateUtils.formatDate(shownDate, DISPLAY_DATE_FORMAT)}
               </Typography>
               {LEGEND.map(([staleness, label]) => (
-                <Stack key={staleness} direction="row" spacing={1}>
+                <Stack
+                  key={staleness}
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                >
                   <StalenessDot staleness={staleness} />
                   <Typography variant="body2" color="text.secondary">
                     {label}

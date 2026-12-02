@@ -225,7 +225,9 @@ export const MOCK_306090_WORKS = {
     eventTitle: "Amendment Decision",
     eventType: "decision_referral",
     eventTypeId: 15,
-    eventDate: "2026-12-18T08:00:00Z",
+    // Made before the report date, so it has an actual date and isn't overdue
+    eventDate: "2026-12-08T08:00:00Z",
+    fields: { actual_date: gmt("2026-12-08T08:00:00Z") },
   },
   issue: {
     workId: 103,

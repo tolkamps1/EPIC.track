@@ -99,17 +99,17 @@ describe("30-60-90 Report", () => {
       .and("contain.text", "0 works");
   });
 
-  it("shows each work's date, its kind, project and milestone", () => {
+  it("shows each work's date, whether it is actual or anticipated, its kind, project and milestone", () => {
     const rows: [
       { projectName: string; eventTitle: string },
       string,
       string,
     ][] = [
-      [referral, "04 Dec 2026", "Referral Date"],
-      [decision, "18 Dec 2026", "Decision Date"],
-      [issue, "20 Nov 2026", "Issue Date"],
-      [commentPeriod, "20 Jan 2027", "Comment Period Date"],
-      [milestone, "25 Feb 2027", "Milestone Date"],
+      [referral, "04 Dec 2026", "Anticipated Referral Date"],
+      [decision, "08 Dec 2026", "Actual Decision Date"],
+      [issue, "20 Nov 2026", "Issue Update Date"],
+      [commentPeriod, "20 Jan 2027", "Anticipated Comment Period Date"],
+      [milestone, "25 Feb 2027", "Anticipated Milestone Date"],
     ];
     generate();
 
@@ -120,13 +120,13 @@ describe("30-60-90 Report", () => {
         .and("contain.text", label)
         .and("contain.text", work.eventTitle);
     });
-    cy.contains("Anticipated Decision Date").should("not.exist");
   });
 
   it("marks milestones not done by the report date as overdue", () => {
     generate();
 
     card(referral.projectName).should("contain.text", "Overdue");
+    // Done before the report date
     card(decision.projectName).should("not.contain.text", "Overdue");
     // An issue's date is its latest update, which is never overdue
     card(issue.projectName).should("not.contain.text", "Overdue");
@@ -164,7 +164,7 @@ describe("30-60-90 Report", () => {
     card(referral.projectName).within(() => {
       cy.contains("dt", "Issues")
         .next()
-        .should("have.text", "No high-priority issues");
+        .should("have.text", "No recent high-priority issues");
       cy.contains("dt", "Decision Information")
         .next()
         .should("have.text", "Referral notes");
@@ -182,6 +182,33 @@ describe("30-60-90 Report", () => {
       cy.contains("dt", "Status")
         .next()
         .should("have.text", "No approved status");
+    });
+  });
+
+  it("centres each staleness dot on the line it belongs to", () => {
+    const centreY = ($el: JQuery<HTMLElement>) => {
+      const rect = $el[0].getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    };
+    const expectDotCentredOn = (text: string) =>
+      cy.contains(text).then(($text) => {
+        cy.wrap($text)
+          .parent()
+          .find('[role="img"]')
+          .then(($dot) => {
+            expect(centreY($dot)).to.be.closeTo(centreY($text), 1);
+          });
+      });
+    generate();
+
+    openCard(issue.projectName);
+    card(issue.projectName).within(() => {
+      cy.contains("dt", "Status")
+        .next()
+        .within(() => expectDotCentredOn("Updated 25 Nov 2026"));
+      cy.contains("dt", "Issues")
+        .next()
+        .within(() => expectDotCentredOn("Dispute Resolution"));
     });
   });
 

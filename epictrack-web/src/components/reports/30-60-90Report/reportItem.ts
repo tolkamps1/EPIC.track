@@ -20,13 +20,15 @@ const DATE_SOURCES: Record<string, string> = {
   other: "Milestone",
 };
 
-/** The main item's date label, worded as the PDF words it. */
+/** The main item's date label: the PDF's wording, saying whether the date is actual or anticipated. */
 export const dateLabel = (item: ReportItem) => {
+  // An issue's date is its latest approved update
+  if (item.event_type === "work_issue") return "Issue Update Date";
   const source =
     item.event_type_id === REFERRAL_EVENT_TYPE_ID
       ? "Referral"
       : (DATE_SOURCES[item.event_type] ?? "Milestone");
-  return `${source} Date`;
+  return `${item.actual_date ? "Actual" : "Anticipated"} ${source} Date`;
 };
 
 /** The date of an issue's latest approved update; an issue with none has no posted_date. */

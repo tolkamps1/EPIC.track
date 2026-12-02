@@ -28,7 +28,10 @@ import {
 const formatDate = (date: string) =>
   dateUtils.formatDate(date, DISPLAY_DATE_FORMAT);
 
-const LABEL_WIDTH = 150;
+// Wide enough for "Anticipated Comment Period Date" on one line
+const LABEL_WIDTH = 240;
+// The dot's 10px plus the 8px gap, so lines under a dotted heading line up with its text
+const DOT_INDENT = "18px";
 
 interface DetailProps {
   label: string;
@@ -61,10 +64,26 @@ export const StalenessDot = ({ staleness }: { staleness: string }) => (
       height: 10,
       borderRadius: "50%",
       flexShrink: 0,
-      mt: "7px",
       ...staleLevel(staleness),
     }}
   />
+);
+
+interface DottedEntryProps {
+  staleness: string;
+  heading: ReactNode;
+  children?: ReactNode;
+}
+
+/** A heading line led by a staleness dot centred on it, with any further lines indented under its text. */
+const DottedEntry = ({ staleness, heading, children }: DottedEntryProps) => (
+  <Box>
+    <Stack direction="row" spacing={1} alignItems="center">
+      <StalenessDot staleness={staleness} />
+      {heading}
+    </Stack>
+    {children && <Box sx={{ pl: DOT_INDENT }}>{children}</Box>}
+  </Box>
 );
 
 interface WorkCardProps {
@@ -161,45 +180,49 @@ export default function WorkCard({
           </Detail>
           <Detail label="Status">
             {item.status_date_updated ? (
-              <Stack direction="row" spacing={1.5}>
-                <StalenessDot
-                  staleness={item.status_staleness ?? StalenessEnum.CRITICAL}
-                />
-                <Box>
+              <DottedEntry
+                staleness={item.status_staleness ?? StalenessEnum.CRITICAL}
+                heading={
                   <Typography variant="body2" color="text.secondary">
                     Updated {formatDate(item.status_date_updated)}
                   </Typography>
-                  <Typography sx={{ whiteSpace: "pre-line" }}>
-                    {item.work_status_text}
-                  </Typography>
-                </Box>
-              </Stack>
+                }
+              >
+                <Typography sx={{ whiteSpace: "pre-line" }}>
+                  {item.work_status_text}
+                </Typography>
+              </DottedEntry>
             ) : (
               <Muted>No approved status</Muted>
             )}
           </Detail>
           <Detail label="Issues">
-            {issues.length === 0 && <Muted>No high-priority issues</Muted>}
+            {/* The report only lists issues with a recent approved update */}
+            {issues.length === 0 && (
+              <Muted>No recent high-priority issues</Muted>
+            )}
             <Stack spacing={1.5}>
               {issues.map((issue) => {
                 const updateDate = approvedUpdateDate(issue);
                 return (
-                  <Stack key={issue.id} direction="row" spacing={1.5}>
-                    <StalenessDot staleness={issueStaleness(issue)} />
-                    <Box>
+                  <DottedEntry
+                    key={issue.id}
+                    staleness={issueStaleness(issue)}
+                    heading={
                       <Typography fontWeight="bold">{issue.title}</Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {updateDate
-                          ? `Updated ${formatDate(updateDate)}`
-                          : "Needs update: no approved update"}
+                    }
+                  >
+                    <Typography variant="body2" color="text.secondary">
+                      {updateDate
+                        ? `Updated ${formatDate(updateDate)}`
+                        : "Needs update: no approved update"}
+                    </Typography>
+                    {issue.latest_update?.description && (
+                      <Typography sx={{ whiteSpace: "pre-line" }}>
+                        {issue.latest_update.description}
                       </Typography>
-                      {issue.latest_update?.description && (
-                        <Typography sx={{ whiteSpace: "pre-line" }}>
-                          {issue.latest_update.description}
-                        </Typography>
-                      )}
-                    </Box>
-                  </Stack>
+                    )}
+                  </DottedEntry>
                 );
               })}
             </Stack>
