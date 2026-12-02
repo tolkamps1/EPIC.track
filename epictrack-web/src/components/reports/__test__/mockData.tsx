@@ -155,6 +155,8 @@ type ThirtySixtyNinetyWork = {
   eventTypeId: number | null;
   eventDate: string;
   issues?: object[];
+  // Fields that differ from the defaults below
+  fields?: Record<string, unknown>;
 };
 
 function thirtySixtyNinetyGroup(work: ThirtySixtyNinetyWork) {
@@ -174,7 +176,8 @@ function thirtySixtyNinetyGroup(work: ThirtySixtyNinetyWork) {
         event_type: work.eventType,
         event_type_id: work.eventTypeId,
         milestone_id: isIssue ? null : 1,
-        oldest_update: gmt("2026-11-25T08:00:00Z"),
+        // Midnight UTC, so "days ago" is the same in Pacific time and on a UTC test runner
+        oldest_update: gmt("2026-11-25T00:00:00Z"),
         pecp_explanation: null,
         project_id: work.workId,
         project_name: work.projectName,
@@ -186,6 +189,7 @@ function thirtySixtyNinetyGroup(work: ThirtySixtyNinetyWork) {
         work_report_title: "Project Notification",
         work_short_description: `${work.projectName} description`,
         work_status_text: `${work.projectName} status`,
+        ...work.fields,
       },
     ],
   };
@@ -213,6 +217,7 @@ export const MOCK_306090_WORKS = {
     eventType: "decision_referral",
     eventTypeId: 5,
     eventDate: "2026-12-04T08:00:00Z",
+    fields: { decision_information: "Referral notes" },
   },
   decision: {
     workId: 102,
@@ -250,6 +255,7 @@ export const MOCK_306090_WORKS = {
     eventType: "pcp",
     eventTypeId: 22,
     eventDate: "2027-01-20T08:00:00Z",
+    fields: { pecp_explanation: "Comment period topic" },
   },
   milestone: {
     workId: 105,
@@ -258,6 +264,12 @@ export const MOCK_306090_WORKS = {
     eventType: "other",
     eventTypeId: 4,
     eventDate: "2027-02-25T08:00:00Z",
+    fields: {
+      oldest_update: null,
+      status_date_updated: null,
+      status_staleness: "CRITICAL",
+      work_status_text: null,
+    },
   },
 } satisfies Record<string, ThirtySixtyNinetyWork>;
 
